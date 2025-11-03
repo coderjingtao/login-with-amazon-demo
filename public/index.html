@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login with Amazon Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px 50px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+            border-radius: 8px;
+        }
+
+        .info-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .info-box p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box ul {
+            margin-top: 10px;
+            margin-left: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+
+        #LoginWithAmazon {
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        #LoginWithAmazon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #LoginWithAmazon:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: none;
+            margin-top: 20px;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            display: none;
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Login with Amazon Demo</h1>
+        <p class="subtitle">Experience seamless authentication with your Amazon account</p>
+
+        <div class="info-box">
+            <h3>📋 What This Demo Does:</h3>
+            <ul>
+                <li>Authenticate with your Amazon account</li>
+                <li>Retrieve authorization code</li>
+                <li>Exchange code for access & refresh tokens</li>
+                <li>Fetch your profile information</li>
+                <li>Display all data in JSON format</li>
+            </ul>
+        </div>
+
+        <a href="#" id="LoginWithAmazon">
+            <img border="0" 
+                 alt="Login with Amazon"
+                 src="https://images-na.ssl-images-amazon.com/images/G/01/lwa/btnLWA_gold_156x32.png"
+                 width="156" 
+                 height="32" />
+        </a>
+
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Redirecting to Amazon...</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="footer">
+            <p>Secure HTTPS Connection • Amazon OAuth 2.0</p>
+        </div>
+    </div>
+
+    <!-- Load Amazon LWA SDK -->
+    <script type="text/javascript">
+        window.onAmazonLoginReady = function() {
+            // Fetch client ID from backend
+            fetch('/api/client-id')
+                .then(response => response.json())
+                .then(data => {
+                    // Set the client ID
+                    amazon.Login.setClientId(data.clientId);
+                    console.log('Amazon Login SDK initialized with Client ID');
+                })
+                .catch(error => {
+                    console.error('Error fetching client ID:', error);
+                    showError('Failed to initialize Amazon Login. Please check your configuration.');
+                });
+        };
+
+        (function(d) {
+            var a = d.createElement('script');
+            a.type = 'text/javascript';
+            a.async = true;
+            a.id = 'amazon-login-sdk';
+            a.src = 'https://assets.loginwithamazon.com/sdk/na/login1.js';
+            d.getElementById('amazon-login-sdk') || d.getElementsByTagName('head')[0].appendChild(a);
+        })(document);
+    </script>
+
+    <script>
+        let clientId = null;
+
+        // Fetch client ID when page loads
+        fetch('/api/client-id')
+            .then(response => response.json())
+            .then(data => {
+                clientId = data.clientId;
+                console.log('Client ID loaded');
+            })
+            .catch(error => {
+                console.error('Error fetching client ID:', error);
+            });
+
+        document.getElementById('LoginWithAmazon').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            if (!clientId) {
+                showError('Client ID not loaded. Please refresh the page.');
+                return;
+            }
+
+            // Show loading state
+            document.querySelector('.loading').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            try {
+                // Build Amazon authorization URL for Authorization Code Grant
+                const redirectUri = 'https://localhost:3000/callback';
+                const scope = 'profile profile:user_id';
+                const responseType = 'code';
+                
+                // Create state parameter for CSRF protection (optional but recommended)
+                const state = generateRandomState();
+                sessionStorage.setItem('oauth_state', state);
+                
+                const authUrl = 'https://www.amazon.com/ap/oa?' + 
+                    'client_id=' + encodeURIComponent(clientId) +
+                    '&scope=' + encodeURIComponent(scope) +
+                    '&response_type=' + encodeURIComponent(responseType) +
+                    '&redirect_uri=' + encodeURIComponent(redirectUri) +
+                    '&state=' + encodeURIComponent(state);
+                
+                console.log('Redirecting to Amazon authorization...');
+                
+                // Redirect to Amazon
+                window.location.href = authUrl;
+                
+            } catch (error) {
+                console.error('Authorization error:', error);
+                showError('Failed to initiate login. Please try again.');
+                document.querySelector('.loading').style.display = 'none';
+            }
+        });
+
+        function generateRandomState() {
+            const array = new Uint8Array(16);
+            crypto.getRandomValues(array);
+            return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+        }
+
+        function showError(message) {
+            var errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+

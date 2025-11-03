@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Results - Amazon Login Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .success-banner {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .success-banner .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .success-banner h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .success-banner p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .data-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title .icon {
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .data-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .data-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-row:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            flex: 0 0 180px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .data-value {
+            flex: 1;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        .json-container {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .json-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .json-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .copy-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .copy-button:hover {
+            background: #5568d3;
+        }
+
+        .copy-button:active {
+            background: #4556b8;
+        }
+
+        .copy-button.copied {
+            background: #4caf50;
+        }
+
+        .json-content {
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .json-content pre {
+            color: #a9b7c6;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .json-key {
+            color: #9cdcfe;
+        }
+
+        .json-string {
+            color: #ce9178;
+        }
+
+        .json-number {
+            color: #b5cea8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .button {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .button-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .button-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .info-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .info-box h3 {
+            color: #f57c00;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .no-data .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .no-data h2 {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .no-data p {
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        /* Scrollbar styling for JSON content */
+        .json-content::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .json-content::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+
+        .json-content::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+
+        .json-content::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="resultContainer">
+        <!-- Content will be loaded dynamically -->
+    </div>
+
+    <script>
+        // Retrieve data from sessionStorage
+        const dataStr = sessionStorage.getItem('lwaData');
+
+        if (!dataStr) {
+            showNoData();
+        } else {
+            try {
+                const data = JSON.parse(dataStr);
+                displayResults(data);
+            } catch (error) {
+                console.error('Error parsing data:', error);
+                showNoData();
+            }
+        }
+
+        function displayResults(data) {
+            const container = document.getElementById('resultContainer');
+            
+            const html = `
+                <h1>🎉 Login Successful!</h1>
+                <p class="subtitle">Your Amazon account has been authenticated successfully</p>
+
+                <div class="success-banner">
+                    <div class="icon">✅</div>
+                    <h2>Authentication Complete</h2>
+                    <p>All tokens and profile data have been retrieved successfully</p>
+                </div>
+
+                ${renderUserProfile(data.user_profile)}
+                ${renderTokenInfo(data.tokens)}
+                ${renderAuthCode(data.authorization_code)}
+                ${renderCompleteJSON(data)}
+
+                <div class="info-box">
+                    <h3>💾 Next Steps for Backend Integration</h3>
+                    <p>
+                        This JSON data contains all the information you need to integrate with your backend system.
+                        Use the <strong>access_token</strong> to make authenticated API calls to Amazon,
+                        the <strong>refresh_token</strong> to obtain new access tokens when they expire,
+                        and store the <strong>user_profile</strong> information in your database.
+                    </p>
+                </div>
+
+                <div class="actions">
+                    <a href="/" class="button button-primary">← Back to Login</a>
+                    <button onclick="downloadJSON()" class="button button-secondary">📥 Download JSON</button>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function renderUserProfile(profile) {
+            if (!profile) return '';
+
+            return `
+                <div class="data-section">
+                    <div class="section-title">
+                        <span class="icon">👤</span>
+                        User Profile
+                    </div>
+                    <div class="data-card">
+                        ${profile.name ? `
+                        <div class="data-row">
+                            <div class="data-label">Name</div>
+                            <div class="data-value">${escapeHtml(profile.name)}</div>
+                        </div>` : ''}
+                        ${profile.email ? `
+                        <div class="data-row">
+                            <div class="data-label">Email</div>
+                            <div class="data-value">${escapeHtml(profile.email)}</div>
+                        </div>` : ''}
+                        ${profile.user_id ? `
+                        <div class="data-row">
+                            <div class="data-label">User ID</div>
+                            <div class="data-value">${escapeHtml(profile.user_id)}</div>
+                        </div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTokenInfo(tokens) {
+            if (!tokens) return '';
+
+            return `
+                <div class="data-section">
+                    <div class="section-title">
+                        <span class="icon">🔑</span>
+                        Access Tokens
+                    </div>
+                    <div class="data-card">
+                        <div class="data-row">
+                            <div class="data-label">Token Type</div>
+                            <div class="data-value">${escapeHtml(tokens.token_type || 'bearer')}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Expires In</div>
+                            <div class="data-value">${tokens.expires_in ? tokens.expires_in + ' seconds' : 'N/A'}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Access Token</div>
+                            <div class="data-value">${escapeHtml(tokens.access_token || 'N/A')}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Refresh Token</div>
+                            <div class="data-value">${escapeHtml(tokens.refresh_token || 'N/A')}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAuthCode(code) {
+            if (!code) return '';
+
+            return `
+                <div class="data-section">
+                    <div class="section-title">
+                        <span class="icon">🎫</span>
+                        Authorization Code
+                    </div>
+                    <div class="data-card">
+                        <div class="data-row">
+                            <div class="data-label">Code</div>
+                            <div class="data-value">${escapeHtml(code)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCompleteJSON(data) {
+            const jsonString = JSON.stringify(data, null, 2);
+            const highlighted = syntaxHighlight(jsonString);
+
+            return `
+                <div class="data-section">
+                    <div class="json-container">
+                        <div class="json-header">
+                            <div class="json-title">📋 Complete JSON Response</div>
+                            <button class="copy-button" onclick="copyJSON()">Copy JSON</button>
+                        </div>
+                        <div class="json-content">
+                            <pre>${highlighted}</pre>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        function copyJSON() {
+            const dataStr = sessionStorage.getItem('lwaData');
+            const data = JSON.parse(dataStr);
+            const jsonString = JSON.stringify(data, null, 2);
+
+            navigator.clipboard.writeText(jsonString).then(() => {
+                const button = document.querySelector('.copy-button');
+                const originalText = button.textContent;
+                button.textContent = '✓ Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy to clipboard');
+            });
+        }
+
+        function downloadJSON() {
+            const dataStr = sessionStorage.getItem('lwaData');
+            const data = JSON.parse(dataStr);
+            const jsonString = JSON.stringify(data, null, 2);
+            
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `amazon-login-data-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function showNoData() {
+            const container = document.getElementById('resultContainer');
+            container.innerHTML = `
+                <div class="no-data">
+                    <div class="icon">⚠️</div>
+                    <h2>No Data Available</h2>
+                    <p>No login data found. Please complete the login process first.</p>
+                    <a href="/" class="button button-primary">Go to Login Page</a>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Login Callback</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .status-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .status-message {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .code-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .code-label {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .code-value {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        .progress-section {
+            margin-top: 30px;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+        }
+
+        .progress-item.active {
+            border-left-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .progress-item.completed {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .progress-icon {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .progress-text {
+            flex: 1;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .progress-item.completed .progress-text {
+            color: #4caf50;
+        }
+
+        .progress-item.active .progress-text {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            display: none;
+            background: #fee;
+            border: 2px solid #fcc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .error-title {
+            color: #c33;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .error-message {
+            color: #c33;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Processing Amazon Login</h1>
+
+        <div class="status">
+            <div class="status-icon">✅</div>
+            <p class="status-message">Authorization code received successfully!</p>
+        </div>
+
+        <div class="code-section">
+            <div class="code-label">Authorization Code</div>
+            <div class="code-value" id="authCode">Loading...</div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-item completed">
+                <span class="progress-icon">✓</span>
+                <span class="progress-text">Received authorization code</span>
+            </div>
+            <div class="progress-item active" id="step-exchange">
+                <div class="spinner"></div>
+                <span class="progress-text">Exchanging code for tokens...</span>
+            </div>
+            <div class="progress-item" id="step-profile">
+                <span class="progress-icon">⏳</span>
+                <span class="progress-text">Fetching user profile...</span>
+            </div>
+            <div class="progress-item" id="step-complete">
+                <span class="progress-icon">⏳</span>
+                <span class="progress-text">Preparing results...</span>
+            </div>
+        </div>
+
+        <div class="error-box" id="errorBox">
+            <div class="error-title">❌ Error</div>
+            <div class="error-message" id="errorMessage"></div>
+            <a href="/" class="back-button">← Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        // Extract authorization code and state from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const state = urlParams.get('state');
+        const error = urlParams.get('error');
+        const errorDescription = urlParams.get('error_description');
+
+        // Check for errors from Amazon
+        if (error) {
+            showError(`Amazon Login Error: ${error}${errorDescription ? ' - ' + errorDescription : ''}`);
+        } else if (!code) {
+            showError('No authorization code received from Amazon.');
+        } else {
+            // Validate state parameter (CSRF protection)
+            const savedState = sessionStorage.getItem('oauth_state');
+            if (state && savedState && state !== savedState) {
+                showError('Invalid state parameter. Possible CSRF attack.');
+            } else {
+                // Clear the state from session storage
+                sessionStorage.removeItem('oauth_state');
+                
+                // Display the authorization code
+                document.getElementById('authCode').textContent = code;
+
+                // Automatically send code to backend for token exchange
+                exchangeCodeForTokens(code);
+            }
+        }
+
+        async function exchangeCodeForTokens(authCode) {
+            try {
+                console.log('Sending code to backend for token exchange...');
+                console.log('Code:', authCode.substring(0, 20) + '...');
+                
+                // Create abort controller for timeout
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
+                const response = await fetch('/api/exchange-token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code: authCode }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    let errorMessage = 'Failed to exchange token';
+                    try {
+                        const errorData = await response.json();
+                        console.error('Error response:', errorData);
+                        errorMessage = errorData.message || errorData.error || errorMessage;
+                    } catch (e) {
+                        const errorText = await response.text();
+                        console.error('Error response (text):', errorText);
+                        errorMessage = errorText || errorMessage;
+                    }
+                    throw new Error(errorMessage);
+                }
+
+                const data = await response.json();
+                console.log('Token exchange successful!');
+                console.log('User:', data.user_profile?.email || data.user_profile?.name);
+
+                // Update progress
+                updateProgress('step-exchange', true);
+                updateProgress('step-profile', true);
+                updateProgress('step-complete', true);
+
+                // Store data and redirect to results page
+                sessionStorage.setItem('lwaData', JSON.stringify(data));
+                
+                // Short delay to show completion
+                setTimeout(() => {
+                    window.location.href = '/result.html';
+                }, 1000);
+
+            } catch (error) {
+                console.error('Exchange error:', error);
+                updateProgress('step-exchange', false);
+                
+                let errorMessage = 'Failed to process login: ';
+                if (error.name === 'AbortError') {
+                    errorMessage += 'Request timed out. Please check your server logs and try again.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showError(errorMessage);
+            }
+        }
+
+        function updateProgress(stepId, completed) {
+            const step = document.getElementById(stepId);
+            if (!step) return;
+
+            step.classList.remove('active');
+            
+            if (completed) {
+                step.classList.add('completed');
+                const spinner = step.querySelector('.spinner');
+                if (spinner) {
+                    spinner.remove();
+                    const icon = document.createElement('span');
+                    icon.className = 'progress-icon';
+                    icon.textContent = '✓';
+                    step.insertBefore(icon, step.firstChild);
+                }
+            }
+
+            // Activate next step
+            const nextStep = step.nextElementSibling;
+            if (nextStep && completed) {
+                nextStep.classList.add('active');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorBox').classList.add('show');
+            
+            // Hide progress section
+            document.querySelector('.progress-section').style.display = 'none';
+            document.querySelector('.status').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+
